@@ -79,4 +79,4 @@ var sortItems = function(n, m, group, beforeItems) {
 
     return result;
 };
-'
+

@@ -1,0 +1,81 @@
+
+var sortItems = function(n, m, group, beforeItems) {
+    // Assign a separate group to ungrouped items
+    for (let i = 0; i < n; i++) {
+        if (group[i] === -1) {
+            group[i] = m++;
+        }
+    }
+
+    // Create graphs and indegree arrays
+    let itemGraph = Array.from({length: n}, () => []);
+    let groupGraph = Array.from({length: m}, () => []);
+
+    let itemIndegree = Array(n).fill(0);
+    let groupIndegree = Array(m).fill(0);
+
+    // Build graphs
+    for (let i = 0; i < n; i++) {
+        for (let prev of beforeItems[i]) {
+            if (group[i] === group[prev]) {
+                itemGraph[prev].push(i);
+                itemIndegree[i]++;
+            } else {
+                groupGraph[group[prev]].push(group[i]);
+                groupIndegree[group[i]]++;
+            }
+        }
+    }
+
+    // Topological sorting function
+    function topoSort(graph, indegree) {
+        let queue = [];
+
+        for (let i = 0; i < indegree.length; i++) {
+            if (indegree[i] === 0) {
+                queue.push(i);
+            }
+        }
+
+        let result = [];
+
+        while (queue.length > 0) {
+            let node = queue.shift();
+            result.push(node);
+
+            for (let next of graph[node]) {
+                indegree[next]--;
+
+                if (indegree[next] === 0) {
+                    queue.push(next);
+                }
+            }
+        }
+
+        return result.length === indegree.length ? result : [];
+    }
+
+    // Sort items and groups
+    let sortedItems = topoSort(itemGraph, itemIndegree);
+    let sortedGroups = topoSort(groupGraph, groupIndegree);
+
+    if (sortedItems.length === 0 || sortedGroups.length === 0) {
+        return [];
+    }
+
+    // Group items according to sorted groups
+    let groupItems = Array.from({length: m}, () => []);
+
+    for (let item of sortedItems) {
+        groupItems[group[item]].push(item);
+    }
+
+    // Build final answer
+    let result = [];
+
+    for (let g of sortedGroups) {
+        result.push(...groupItems[g]);
+    }
+
+    return result;
+};
